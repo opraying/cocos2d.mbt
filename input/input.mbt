@@ -24,6 +24,12 @@ pub struct Input {
   priv pressed_now : Map[Key, Unit]
   priv released_now : Map[Key, Unit]
   priv pointers : Map[Int32, @math.Vec2]
+  // Gamepad polling state, per pad index: button bitmask (W3C index
+  // bits), per-frame pressed/released bitmasks, raw axis values.
+  priv gamepad_buttons : Map[Int32, Int32]
+  priv gamepad_pressed_now : Map[Int32, Int32]
+  priv gamepad_released_now : Map[Int32, Int32]
+  priv gamepad_axes : Map[Int32, Array[Double]]
 }
 
 ///|
@@ -36,6 +42,10 @@ pub fn Input::new() -> Input {
     pressed_now: Map([]),
     released_now: Map([]),
     pointers: Map([]),
+    gamepad_buttons: Map([]),
+    gamepad_pressed_now: Map([]),
+    gamepad_released_now: Map([]),
+    gamepad_axes: Map([]),
   }
 }
 
@@ -291,6 +301,35 @@ fn Input::track(self : Input, ev : InputEvent) -> Unit {
       self.pointers[id] = pos
     PointerUp(id~, ..) | PointerCancel(id~) => self.pointers.remove(id)
     Wheel(_) => ()
+    GamepadDown(index~, button~) => {
+      let bit = 1 << button.index()
+      let cur = self.gamepad_buttons.get(index).unwrap_or(0)
+      if (cur & bit) == 0 {
+        let now = self.gamepad_pressed_now.get(index).unwrap_or(0)
+        self.gamepad_pressed_now[index] = now | bit
+      }
+      self.gamepad_buttons[index] = cur | bit
+    }
+    GamepadUp(index~, button~) => {
+      let bit = 1 << button.index()
+      let cur = self.gamepad_buttons.get(index).unwrap_or(0)
+      if (cur & bit) != 0 {
+        let now = self.gamepad_released_now.get(index).unwrap_or(0)
+        self.gamepad_released_now[index] = now | bit
+        self.gamepad_buttons[index] = cur ^ bit
+      }
+    }
+    GamepadAxis(index~, axis~, value~) => {
+      let axes = match self.gamepad_axes.get(index) {
+        Some(a) => a
+        None => {
+          let a = [0.0, 0.0, 0.0, 0.0]
+          self.gamepad_axes[index] = a
+          a
+        }
+      }
+      axes[axis.index()] = value.clamp(min=-1.0, max=1.0)
+    }
   }
 }
 
@@ -300,6 +339,8 @@ fn Input::track(self : Input, ev : InputEvent) -> Unit {
 pub fn Input::end_frame(self : Input) -> Unit {
   self.pressed_now.clear()
   self.released_now.clear()
+  self.gamepad_pressed_now.clear()
+  self.gamepad_released_now.clear()
 }
 
 ///|
@@ -320,6 +361,56 @@ pub fn Input::pressed(self : Input, k : Key) -> Bool {
 /// Did the key go up this frame?
 pub fn Input::released(self : Input, k : Key) -> Bool {
   self.released_now.contains(k)
+}
+
+///|
+/// Is the gamepad button held right now (or tapped within this
+/// frame, like `is_down` for keys)?
+pub fn Input::is_gamepad_down(
+  self : Input,
+  index : Int32,
+  button : GamepadButton,
+) -> Bool {
+  let bit = 1 << button.index()
+  (self.gamepad_buttons.get(index).unwrap_or(0) & bit) != 0 ||
+  (self.gamepad_pressed_now.get(index).unwrap_or(0) & bit) != 0
+}
+
+///|
+/// Did the gamepad button go down this frame?
+pub fn Input::gamepad_pressed(
+  self : Input,
+  index : Int32,
+  button : GamepadButton,
+) -> Bool {
+  let bit = 1 << button.index()
+  (self.gamepad_pressed_now.get(index).unwrap_or(0) & bit) != 0
+}
+
+///|
+/// Did the gamepad button go up this frame?
+pub fn Input::gamepad_released(
+  self : Input,
+  index : Int32,
+  button : GamepadButton,
+) -> Bool {
+  let bit = 1 << button.index()
+  (self.gamepad_released_now.get(index).unwrap_or(0) & bit) != 0
+}
+
+///|
+/// Current raw value of a gamepad axis in [-1, 1] (0.0 when the pad
+/// or axis was never reported). Deadzone filtering is the caller's
+/// choice (see caps `GamepadSnapshot.axis` for the convention).
+pub fn Input::gamepad_axis(
+  self : Input,
+  index : Int32,
+  axis : GamepadAxis,
+) -> Double {
+  match self.gamepad_axes.get(index) {
+    Some(a) => a[axis.index()]
+    None => 0.0
+  }
 }
 
 ///|
@@ -344,4 +435,8 @@ pub fn Input::reset(self : Input) -> Unit {
   self.released_now.clear()
   self.pointers.clear()
   self.claims.clear()
+  self.gamepad_buttons.clear()
+  self.gamepad_pressed_now.clear()
+  self.gamepad_released_now.clear()
+  self.gamepad_axes.clear()
 }

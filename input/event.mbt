@@ -39,6 +39,115 @@ pub(all) enum InputEvent {
   KeyDown(Key, repeat~ : Bool)
   KeyUp(Key)
   Wheel(delta~ : @math.Vec2, pos~ : @math.Vec2)
+  /// A gamepad button went down (`index` = pad slot).
+  GamepadDown(index~ : Int32, button~ : GamepadButton)
+  /// A gamepad button went up.
+  GamepadUp(index~ : Int32, button~ : GamepadButton)
+  /// A gamepad axis moved to `value` in [-1, 1] (raw, pre-deadzone).
+  GamepadAxis(index~ : Int32, axis~ : GamepadAxis, value~ : Double)
+}
+
+///|
+/// Gamepad buttons in W3C standard-mapping order (indices 0–15), the
+/// same numbering caps `GamepadSnapshot.buttons` uses.
+#derive(Debug, Eq, Hash, Compare)
+pub(all) enum GamepadButton {
+  A
+  B
+  X
+  Y
+  LeftShoulder
+  RightShoulder
+  LeftTrigger
+  RightTrigger
+  Back
+  Start
+  LeftStick
+  RightStick
+  DpadUp
+  DpadDown
+  DpadLeft
+  DpadRight
+}
+
+///|
+/// The W3C standard-mapping button index (0–15).
+pub fn GamepadButton::index(self : GamepadButton) -> Int32 {
+  match self {
+    A => 0
+    B => 1
+    X => 2
+    Y => 3
+    LeftShoulder => 4
+    RightShoulder => 5
+    LeftTrigger => 6
+    RightTrigger => 7
+    Back => 8
+    Start => 9
+    LeftStick => 10
+    RightStick => 11
+    DpadUp => 12
+    DpadDown => 13
+    DpadLeft => 14
+    DpadRight => 15
+  }
+}
+
+///|
+/// The button for a W3C standard-mapping index, if in range.
+pub fn GamepadButton::from_index(i : Int32) -> GamepadButton? {
+  match i {
+    0 => Some(A)
+    1 => Some(B)
+    2 => Some(X)
+    3 => Some(Y)
+    4 => Some(LeftShoulder)
+    5 => Some(RightShoulder)
+    6 => Some(LeftTrigger)
+    7 => Some(RightTrigger)
+    8 => Some(Back)
+    9 => Some(Start)
+    10 => Some(LeftStick)
+    11 => Some(RightStick)
+    12 => Some(DpadUp)
+    13 => Some(DpadDown)
+    14 => Some(DpadLeft)
+    15 => Some(DpadRight)
+    _ => None
+  }
+}
+
+///|
+/// Gamepad axes in W3C standard-mapping order.
+#derive(Debug, Eq, Hash, Compare)
+pub(all) enum GamepadAxis {
+  LeftX
+  LeftY
+  RightX
+  RightY
+}
+
+///|
+/// The W3C standard-mapping axis index (0–3).
+pub fn GamepadAxis::index(self : GamepadAxis) -> Int32 {
+  match self {
+    LeftX => 0
+    LeftY => 1
+    RightX => 2
+    RightY => 3
+  }
+}
+
+///|
+/// The axis for a W3C standard-mapping index, if in range.
+pub fn GamepadAxis::from_index(i : Int32) -> GamepadAxis? {
+  match i {
+    0 => Some(LeftX)
+    1 => Some(LeftY)
+    2 => Some(RightX)
+    3 => Some(RightY)
+    _ => None
+  }
 }
 
 ///|
@@ -50,7 +159,8 @@ pub fn InputEvent::pos(self : InputEvent) -> @math.Vec2? {
     | PointerUp(pos~, ..)
     | PointerHover(pos~, ..)
     | Wheel(pos~, ..) => Some(pos)
-    PointerCancel(_) | KeyDown(_) | KeyUp(_) => None
+    PointerCancel(_) | KeyDown(_) | KeyUp(_) | GamepadDown(..) |
+    GamepadUp(..) | GamepadAxis(..) => None
   }
 }
 
@@ -66,7 +176,8 @@ pub fn InputEvent::map_pos(
     PointerUp(id~, pos~) => PointerUp(id~, pos=f(pos))
     PointerHover(id~, pos~) => PointerHover(id~, pos=f(pos))
     Wheel(delta~, pos~) => Wheel(delta~, pos=f(pos))
-    PointerCancel(_) | KeyDown(_) | KeyUp(_) => self
+    PointerCancel(_) | KeyDown(_) | KeyUp(_) | GamepadDown(..) |
+    GamepadUp(..) | GamepadAxis(..) => self
   }
 }
 

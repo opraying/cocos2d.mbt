@@ -34,6 +34,9 @@ fn logger(
       KeyDown(_) => "keydown"
       KeyUp(_) => "keyup"
       Wheel(_) => "wheel"
+      GamepadDown(..) => "gdown"
+      GamepadUp(..) => "gup"
+      GamepadAxis(..) => "gaxis"
     }
     log.push("\{name}:\{kind}")
     outcome
@@ -326,6 +329,60 @@ test "sub-frame key tap keeps is_down and axis active for that frame" {
     (input.is_down(Left), input.released(Left)),
     content=(
       #|(false, true)
+    ),
+  )
+}
+
+///|
+test "gamepad: down/axis/up dispatch to globals, polling state tracks" {
+  let (s, _, _) = boxes()
+  let input = @input.Input::new()
+  let log = []
+  let _ = input.on(Late(0), logger(log, "late", Pass))
+  input.dispatch(s, GamepadDown(index=0, button=A))
+  input.dispatch(s, GamepadAxis(index=0, axis=LeftX, value=0.75))
+  debug_inspect(
+    (
+      input.is_gamepad_down(0, A),
+      input.gamepad_pressed(0, A),
+      input.gamepad_axis(0, LeftX),
+      input.gamepad_axis(0, LeftY),
+    ),
+    content=(
+      #|(true, true, 0.75, 0)
+    ),
+  )
+  input.dispatch(s, GamepadUp(index=0, button=A))
+  debug_inspect(
+    (input.gamepad_released(0, A), input.is_gamepad_down(0, A)),
+    content=(
+      #|(true, true)
+    ),
+  )
+  input.end_frame()
+  debug_inspect(
+    (
+      input.is_gamepad_down(0, A),
+      input.gamepad_pressed(0, A),
+      input.gamepad_released(0, A),
+    ),
+    content=(
+      #|(false, false, false)
+    ),
+  )
+  debug_inspect(
+    log,
+    content=(
+      #|["late:gdown", "late:gaxis", "late:gup"]
+    ),
+  )
+  // reset() forgets axes too.
+  input.dispatch(s, GamepadAxis(index=0, axis=LeftX, value=-0.5))
+  input.reset()
+  debug_inspect(
+    input.gamepad_axis(0, LeftX),
+    content=(
+      #|0
     ),
   )
 }
