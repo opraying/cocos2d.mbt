@@ -53,6 +53,21 @@ pub fn WebGpu::create_texture(
 }
 
 ///|
+/// Re-upload RGBA8 pixels into an existing texture handle (e.g. a video
+/// frame refreshing each tick). No-ops for a destroyed handle.
+pub fn WebGpu::upload_texture(
+  self : WebGpu,
+  handle : @arena.Handle[@render.Texture],
+  width : Int32,
+  height : Int32,
+  pixels : Bytes,
+) -> Unit {
+  if self.textures.replace(handle, { width, height, }) {
+    gl_texture_from_pixels(self.gl, handle.index(), width, height, pixels)
+  }
+}
+
+///|
 /// Load an image (PNG, JPEG, …) from a URL. `on_ready` runs once it's on the
 /// GPU; until then the handle draws as plain white.
 pub fn WebGpu::load_texture(
@@ -109,6 +124,16 @@ pub fn WebGpu::destroy_texture(
 ///|
 /// Draw a frame.
 pub fn WebGpu::submit(self : WebGpu, plan : @render.RenderPlan) -> Unit {
+  // Dynamic texture updates (video frames) land before the frame draws.
+  // Plans without video visuals carry an empty list: a cheap no-op.
+  for update in plan.texture_updates {
+    self.upload_texture(
+      update.texture,
+      update.width,
+      update.height,
+      update.pixels,
+    )
+  }
   let packed = pack(plan)
   gl_begin(self.gl, packed.floats, packed.colors, packed.indices, packed.view, [
     plan.clear.r,
