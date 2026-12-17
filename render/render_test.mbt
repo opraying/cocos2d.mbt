@@ -83,7 +83,7 @@ test "triangles keep their own indices, rebased" {
       #|  [0, 1, 2, 0, 2, 3, 4, 5, 6],
       #|  [
       #|    Draw(
-      #|      material={ texture: None, blend: Normal, filter: Linear },
+      #|      material={ texture: None, blend: Normal, filter: Linear, shader: None },
       #|      first=0,
       #|      count=9,
       #|    ),

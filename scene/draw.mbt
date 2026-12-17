@@ -185,6 +185,7 @@ pub fn Scene::draw_commands(
                   texture=s.texture,
                   blend=s.blend,
                   filter=s.filter,
+                  shader=s.shader,
                 ),
                 s.quad(world, size, color.to_rgba8(premultiply=true)),
               ),
@@ -194,6 +195,7 @@ pub fn Scene::draw_commands(
               texture=s.texture,
               blend=s.blend,
               filter=s.filter,
+              shader=s.shader,
             )
             let rgba = color.to_rgba8(premultiply=true)
             for q in s.nine_slice_quads(insets, world, size, rgba) {

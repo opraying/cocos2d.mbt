@@ -24,6 +24,8 @@ pub(all) struct Image {
   flip_y : Bool
   blend : @render.Blend
   filter : @render.Filter
+  /// Custom shader program (see `@render.ShaderDef`), if any.
+  shader : @arena.Handle[@render.ShaderDef]?
 }
 
 ///|
@@ -38,6 +40,7 @@ pub fn Image::Image(
   flip_y~ : Bool = false,
   blend~ : @render.Blend = Normal,
   filter~ : @render.Filter = Linear,
+  shader? : @arena.Handle[@render.ShaderDef],
 ) -> Image {
   let frame = frame.unwrap_or(
     @math.Rect(0, 0, texture_size.width, texture_size.height),
@@ -54,6 +57,7 @@ pub fn Image::Image(
     flip_y,
     blend,
     filter,
+    shader,
   }
 }
 

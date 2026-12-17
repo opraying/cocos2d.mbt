@@ -32,6 +32,19 @@ pub(all) enum Filter {
 }
 
 ///|
+///|
+/// A registered shader program's engine-side metadata. The GPU module,
+/// entry points, and custom uniform bindings live in the backend
+/// (keyed by this handle); the program's vertex layout and the
+/// binding convention (0 texture, 1 sampler, 2 view uniform,
+/// 3 alpha-threshold uniform, 4+ custom uniforms) are the backend's
+/// contract. `None` on a material selects the built-in sprite shader.
+#derive(Debug, Eq, Hash)
+pub(all) struct ShaderDef {
+  name : String
+}
+
+///|
 /// Everything that forces a new GPU draw call when it changes. Equality is
 /// structural, so batching can never merge two different materials by a
 /// hash collision.
@@ -41,6 +54,8 @@ pub(all) struct Material {
   texture : @arena.Handle[Texture]?
   blend : Blend
   filter : Filter
+  /// Custom shader program, or `None` for the built-in sprite shader.
+  shader : @arena.Handle[ShaderDef]?
 }
 
 ///|
@@ -48,8 +63,9 @@ pub fn Material::Material(
   texture? : @arena.Handle[Texture],
   blend~ : Blend = Normal,
   filter~ : Filter = Linear,
+  shader~ : @arena.Handle[ShaderDef]? = None,
 ) -> Material {
-  { texture, blend, filter, }
+  { texture, blend, filter, shader, }
 }
 
 ///|
