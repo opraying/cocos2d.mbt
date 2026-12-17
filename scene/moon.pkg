@@ -3,6 +3,7 @@ import {
   "opraying/cocos2d/arena",
   "opraying/cocos2d/render",
   "opraying/cocos2d/action",
+  "moonbitlang/core/debug",
 }
 
 import {

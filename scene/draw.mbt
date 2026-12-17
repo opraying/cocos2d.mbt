@@ -190,6 +190,35 @@ pub fn Scene::draw_commands(
                 s.quad(world, size, color.to_rgba8(premultiply=true)),
               ),
             )
+          Video(v) =>
+            match (v.provider)() {
+              Some((fw, fh, pixels)) => {
+                out.push(
+                  UpdateTexture({
+                    texture: v.texture,
+                    width: fw,
+                    height: fh,
+                    pixels,
+                  }),
+                )
+                out.push(
+                  Quad(
+                    @render.Material(
+                      texture=v.texture,
+                      blend=v.blend,
+                      filter=v.filter,
+                      shader=v.shader,
+                    ),
+                    @render.quad(
+                      world,
+                      @math.Rect(0, 0, size.width, size.height),
+                      color=color.to_rgba8(premultiply=true),
+                    ),
+                  ),
+                )
+              }
+              None => ()
+            }
           NineSlice(s, insets) => {
             let mat = @render.Material(
               texture=s.texture,
@@ -272,7 +301,7 @@ fn node_covers_stencil(
   let size = n.transform.size
   match n.visual {
     Empty => false
-    Solid | Sprite(_) | NineSlice(_, _) =>
+    Solid | Sprite(_) | Video(_) | NineSlice(_, _) =>
       size.width > 0.0 &&
       size.height > 0.0 &&
       world.inverse() is Some(inv) &&

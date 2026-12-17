@@ -32,6 +32,7 @@ pub(all) enum Filter {
 }
 
 ///|
+
 ///|
 /// A registered shader program's engine-side metadata. The GPU module,
 /// entry points, and custom uniform bindings live in the backend
@@ -100,9 +101,24 @@ pub(all) enum StencilState {
 }
 
 ///|
+/// A texture re-upload to apply before a frame draws: straight-alpha
+/// RGBA8 `pixels` (rows top to bottom) for `texture` at `width`×`height`.
+/// Backends premultiply at upload (same contract as `create_texture`).
+#derive(Debug, Eq)
+pub(all) struct TextureUpdate {
+  texture : @arena.Handle[Texture]
+  width : Int32
+  height : Int32
+  pixels : Bytes
+}
+
+///|
 /// One drawing instruction, in painter's order (later draws on top).
 #derive(Debug, Eq)
 pub(all) enum DrawCmd {
+  /// Re-upload a texture's pixels before draws that sample it (video
+  /// frames). Collected by `batch` into `RenderPlan::texture_updates`.
+  UpdateTexture(TextureUpdate)
   /// Four vertices, counter-clockwise from bottom-left.
   Quad(Material, FixedArray[Vertex])
   /// Arbitrary indexed triangles (indices are local to `verts`).
@@ -145,6 +161,9 @@ pub(all) struct RenderPlan {
   vertices : Array[Vertex]
   indices : Array[Int32]
   ops : Array[GpuOp]
+  /// Texture re-uploads to apply (in order) before `ops` draw. Empty for
+  /// frames without dynamic textures (e.g. video visuals).
+  texture_updates : Array[TextureUpdate]
 }
 
 ///|

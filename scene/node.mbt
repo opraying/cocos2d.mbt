@@ -106,6 +106,7 @@ pub fn Scene::spawn(
   let parent = parent.unwrap_or(self.root)
   let (default_size, default_anchor) : (@math.Size, @math.Vec2) = match visual {
     Sprite(s) => (s.source_size, { x: 0.5, y: 0.5, })
+    Video(v) => (v.size, { x: 0.5, y: 0.5, })
     NineSlice(s, _) => (s.source_size, { x: 0.5, y: 0.5, })
     _ => ({ width: 0, height: 0, }, @math.zero)
   }

@@ -116,11 +116,78 @@ pub fn Mask::Mask(
 }
 
 ///|
+/// Pulls the current video frame as straight-alpha RGBA8 pixels
+/// (`width`, `height`, bytes, rows top to bottom), or `None` when no
+/// frame is available yet. Must return the *current* frame: evaluation
+/// may pull more than once per presented frame (e.g. scene transitions),
+/// and hidden or fully faded-out nodes are never pulled.
+pub type VideoProvider = () -> (Int32, Int32, Bytes)?
+
+///|
+/// A dynamically updated texture (video): the host pre-creates
+/// `texture` (e.g. via `create_texture` with the first frame, or a
+/// placeholder handle) and `provider` supplies each new frame. Drawing
+/// the node pulls a frame and emits a texture update plus the quad;
+/// when the provider returns `None`, the node draws nothing that frame.
+/// (`Debug`/`Eq` are hand-written below: closure fields have neither.)
+pub(all) struct VideoSource {
+  texture : @arena.Handle[@render.Texture]
+  provider : VideoProvider
+  /// Display size in world units; the node's size when spawned without
+  /// one (a node's own size always wins at draw time).
+  size : @math.Size
+  blend : @render.Blend
+  filter : @render.Filter
+  shader : @arena.Handle[@render.ShaderDef]?
+}
+
+///|
+pub fn VideoSource::VideoSource(
+  texture : @arena.Handle[@render.Texture],
+  provider : VideoProvider,
+  size? : @math.Size,
+  blend~ : @render.Blend = Normal,
+  filter~ : @render.Filter = Linear,
+  shader? : @arena.Handle[@render.ShaderDef],
+) -> VideoSource {
+  {
+    texture,
+    provider,
+    size: size.unwrap_or({ width: 0, height: 0, }),
+    blend,
+    filter,
+    shader,
+  }
+}
+
+///|
+/// Providers are closures with no observable identity, so equality
+/// covers the texture and material only.
+pub impl Eq for VideoSource with fn equal(
+  self : VideoSource,
+  other : VideoSource,
+) {
+  self.texture == other.texture &&
+  self.size == other.size &&
+  self.blend == other.blend &&
+  self.filter == other.filter &&
+  self.shader == other.shader
+}
+
+///|
+pub impl @debug.Debug for VideoSource with fn to_repr(self : VideoSource) {
+  @debug.Repr::literal(
+    "VideoSource(texture=\{Show::to_string(self.texture)}, size=\{@debug.to_string(self.size)}, blend=\{@debug.to_string(self.blend)}, filter=\{@debug.to_string(self.filter)}, shader=\{@debug.to_string(self.shader)})",
+  )
+}
+
+///|
 /// What a node draws. Engine-provided visuals are variants (exhaustively
 /// handled by the renderer); `Custom` is the escape hatch.
 pub(all) enum Visual {
   Empty
   Sprite(Image)
+  Video(VideoSource)
   /// A 9-slice scalable image (cocos `Scale9Sprite`): corners keep their
   /// pixel inset sizes while edges and center stretch to fill the node's size.
   NineSlice(Image, Insets)

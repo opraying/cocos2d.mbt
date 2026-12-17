@@ -57,6 +57,7 @@ pub fn batch(
   let vertices : Array[Vertex] = []
   let indices : Array[Int32] = []
   let ops : Array[GpuOp] = []
+  let texture_updates : Array[TextureUpdate] = []
   let clips : Array[@math.Rect?] = [None] // stack; top is the active clip
   let mut emitted_clip : @math.Rect? = None
   let masks : Array[MaskFrame] = []
@@ -140,6 +141,7 @@ pub fn batch(
   }
   for cmd in cmds {
     match cmd {
+      UpdateTexture(update) => texture_updates.push(update)
       Quad(material, verts) =>
         if verts.length() == 4 && emit(material, [0, 1, 2, 0, 2, 3]) {
           for v in verts {
@@ -241,7 +243,7 @@ pub fn batch(
         }
     }
   }
-  { clear, view, vertices, indices, ops, }
+  { clear, view, vertices, indices, ops, texture_updates, }
 }
 
 ///|
@@ -249,6 +251,9 @@ pub fn batch(
 pub fn RenderPlan::summary(self : RenderPlan) -> String {
   let sb = StringBuilder()
   sb <+ "verts=\{self.vertices.length()} indices=\{self.indices.length()}"
+  for update in self.texture_updates {
+    sb <+ "\nupdate tex=\{update.texture} \{update.width}x\{update.height}"
+  }
   for op in self.ops {
     match op {
       Draw(material~, count~, ..) => {

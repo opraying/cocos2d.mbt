@@ -68,6 +68,8 @@ fn draw_visual_in_rect(
       }
     }
     Custom(d) => d.draw(ctx.sub(world~, size=rect.size, color~))
+    // A video fill has no static frame to crop; draw nothing.
+    Video(_) => ()
   }
 }
 
@@ -183,7 +185,7 @@ fn draw_radial(
         ),
         Some(img),
       )
-    Empty | Custom(_) => return
+    Empty | Custom(_) | Video(_) => return
   }
   let (fx0, fy0, fx1, fy1) = match img_opt {
     Some(img) => packed_norm_bounds(img)
