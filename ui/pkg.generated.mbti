@@ -2,12 +2,12 @@
 package "opraying/cocos2d/ui"
 
 import {
+  "moonbitlang/core/debug",
   "opraying/cocos2d/arena",
   "opraying/cocos2d/input",
   "opraying/cocos2d/math",
   "opraying/cocos2d/scene",
   "opraying/cocos2d/text",
-  "moonbitlang/core/debug",
 }
 
 // Values

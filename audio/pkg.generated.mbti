@@ -2,8 +2,8 @@
 package "opraying/cocos2d/audio"
 
 import {
-  "opraying/cocos2d/arena",
   "moonbitlang/core/debug",
+  "opraying/cocos2d/arena",
 }
 
 // Values

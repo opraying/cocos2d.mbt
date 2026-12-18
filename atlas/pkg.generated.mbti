@@ -2,11 +2,11 @@
 package "opraying/cocos2d/atlas"
 
 import {
+  "moonbitlang/core/debug",
   "opraying/cocos2d/arena",
   "opraying/cocos2d/math",
   "opraying/cocos2d/render",
   "opraying/cocos2d/scene",
-  "moonbitlang/core/debug",
 }
 
 // Values

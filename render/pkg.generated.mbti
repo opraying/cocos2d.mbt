@@ -2,9 +2,9 @@
 package "opraying/cocos2d/render"
 
 import {
+  "moonbitlang/core/debug",
   "opraying/cocos2d/arena",
   "opraying/cocos2d/math",
-  "moonbitlang/core/debug",
 }
 
 // Values
@@ -44,6 +44,7 @@ pub fn Camera2D::with_zoom(Self, Double) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum DrawCmd {
+  UpdateTexture(TextureUpdate)
   Quad(Material, FixedArray[Vertex])
   Triangles(Material, Array[Vertex], Array[Int32])
   PushClip(@math.Rect)
@@ -71,8 +72,9 @@ pub(all) struct Material {
   texture : @arena.Handle[Texture]?
   blend : Blend
   filter : Filter
+  shader : @arena.Handle[ShaderDef]?
 }
-pub fn Material::Material(texture? : @arena.Handle[Texture], blend? : Blend, filter? : Filter) -> Self
+pub fn Material::Material(texture? : @arena.Handle[Texture], blend? : Blend, filter? : Filter, shader? : @arena.Handle[ShaderDef]?) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct RenderPlan {
@@ -81,9 +83,15 @@ pub(all) struct RenderPlan {
   vertices : Array[Vertex]
   indices : Array[Int32]
   ops : Array[GpuOp]
+  texture_updates : Array[TextureUpdate]
 }
 pub fn RenderPlan::summary(Self) -> String
 pub fn RenderPlan::to_ascii(Self, cols? : Int32, rows? : Int32) -> String
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct ShaderDef {
+  name : String
+}
 
 #derive(Eq, Hash, @debug.Debug)
 pub(all) enum StencilState {
@@ -97,6 +105,14 @@ pub(all) enum StencilState {
 pub(all) struct Texture {
   width : Int32
   height : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TextureUpdate {
+  texture : @arena.Handle[Texture]
+  width : Int32
+  height : Int32
+  pixels : Bytes
 }
 
 #derive(Eq, @debug.Debug)

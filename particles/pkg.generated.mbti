@@ -2,10 +2,10 @@
 package "opraying/cocos2d/particles"
 
 import {
+  "moonbitlang/core/debug",
   "opraying/cocos2d/arena",
   "opraying/cocos2d/math",
   "opraying/cocos2d/scene",
-  "moonbitlang/core/debug",
 }
 
 // Values

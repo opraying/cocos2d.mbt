@@ -2,12 +2,12 @@
 package "opraying/cocos2d/tilemap"
 
 import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "opraying/cocos2d/arena",
   "opraying/cocos2d/math",
   "opraying/cocos2d/render",
   "opraying/cocos2d/scene",
-  "moonbitlang/core/debug",
-  "moonbitlang/core/json",
 }
 
 // Values

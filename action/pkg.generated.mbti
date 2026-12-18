@@ -2,9 +2,9 @@
 package "opraying/cocos2d/action"
 
 import {
-  "opraying/cocos2d/math",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "opraying/cocos2d/math",
 }
 
 // Values

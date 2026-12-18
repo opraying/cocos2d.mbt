@@ -2,13 +2,13 @@
 package "opraying/cocos2d/director"
 
 import {
+  "moonbitlang/core/debug",
   "opraying/cocos2d/action",
   "opraying/cocos2d/arena",
   "opraying/cocos2d/input",
   "opraying/cocos2d/math",
   "opraying/cocos2d/render",
   "opraying/cocos2d/scene",
-  "moonbitlang/core/debug",
 }
 
 // Values

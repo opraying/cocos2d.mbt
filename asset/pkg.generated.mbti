@@ -2,6 +2,7 @@
 package "opraying/cocos2d/asset"
 
 import {
+  "moonbitlang/core/debug",
   "opraying/cocos2d/arena",
   "opraying/cocos2d/atlas",
   "opraying/cocos2d/director",
@@ -10,7 +11,6 @@ import {
   "opraying/cocos2d/scene",
   "opraying/cocos2d/text",
   "opraying/cocos2d/tilemap",
-  "moonbitlang/core/debug",
 }
 
 // Values

@@ -2,11 +2,11 @@
 package "opraying/cocos2d/scene"
 
 import {
+  "moonbitlang/core/debug",
   "opraying/cocos2d/action",
   "opraying/cocos2d/arena",
   "opraying/cocos2d/math",
   "opraying/cocos2d/render",
-  "moonbitlang/core/debug",
 }
 
 // Values
@@ -56,8 +56,9 @@ pub(all) struct Image {
   flip_y : Bool
   blend : @render.Blend
   filter : @render.Filter
+  shader : @arena.Handle[@render.ShaderDef]?
 }
-pub fn Image::Image(@arena.Handle[@render.Texture], @math.Size, frame? : @math.Rect, rotated? : Bool, offset? : @math.Vec2, source_size? : @math.Size, flip_x? : Bool, flip_y? : Bool, blend? : @render.Blend, filter? : @render.Filter) -> Self
+pub fn Image::Image(@arena.Handle[@render.Texture], @math.Size, frame? : @math.Rect, rotated? : Bool, offset? : @math.Vec2, source_size? : @math.Size, flip_x? : Bool, flip_y? : Bool, blend? : @render.Blend, filter? : @render.Filter, shader? : @arena.Handle[@render.ShaderDef]) -> Self
 pub fn Image::nine_slice_quads(Self, Insets, @math.Affine, @math.Size, UInt32) -> Array[FixedArray[@render.Vertex]]
 pub fn Image::quad(Self, @math.Affine, @math.Size, UInt32) -> FixedArray[@render.Vertex]
 pub fn Image::uv_at(Self, Double, Double) -> (Double, Double)
@@ -182,9 +183,22 @@ pub(all) struct UpdateContext {
   parent : @math.Affine
 }
 
+pub(all) struct VideoSource {
+  texture : @arena.Handle[@render.Texture]
+  provider : () -> (Int32, Int32, Bytes)?
+  size : @math.Size
+  blend : @render.Blend
+  filter : @render.Filter
+  shader : @arena.Handle[@render.ShaderDef]?
+}
+pub fn VideoSource::VideoSource(@arena.Handle[@render.Texture], () -> (Int32, Int32, Bytes)?, size? : @math.Size, blend? : @render.Blend, filter? : @render.Filter, shader? : @arena.Handle[@render.ShaderDef]) -> Self
+pub impl Eq for VideoSource
+pub impl @debug.Debug for VideoSource
+
 pub(all) enum Visual {
   Empty
   Sprite(Image)
+  Video(VideoSource)
   NineSlice(Image, Insets)
   Solid
   Custom(&Draw)
@@ -192,6 +206,8 @@ pub(all) enum Visual {
 
 // Type aliases
 pub type NodeId = @arena.Handle[Node]
+
+pub type VideoProvider = () -> (Int32, Int32, Bytes)?
 
 // Traits
 pub(open) trait Behavior {

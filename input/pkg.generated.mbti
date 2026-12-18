@@ -2,10 +2,10 @@
 package "opraying/cocos2d/input"
 
 import {
+  "moonbitlang/core/debug",
   "opraying/cocos2d/arena",
   "opraying/cocos2d/math",
   "opraying/cocos2d/scene",
-  "moonbitlang/core/debug",
 }
 
 // Values
@@ -13,6 +13,38 @@ import {
 // Errors
 
 // Types and methods
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) enum GamepadAxis {
+  LeftX
+  LeftY
+  RightX
+  RightY
+}
+pub fn GamepadAxis::from_index(Int32) -> Self?
+pub fn GamepadAxis::index(Self) -> Int32
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) enum GamepadButton {
+  A
+  B
+  X
+  Y
+  LeftShoulder
+  RightShoulder
+  LeftTrigger
+  RightTrigger
+  Back
+  Start
+  LeftStick
+  RightStick
+  DpadUp
+  DpadDown
+  DpadLeft
+  DpadRight
+}
+pub fn GamepadButton::from_index(Int32) -> Self?
+pub fn GamepadButton::index(Self) -> Int32
+
 pub struct Input {
   // private fields
 }
@@ -21,7 +53,11 @@ pub fn Input::cancel_claims(Self, @scene.Scene, only_unpaused? : Bool) -> Unit
 pub fn Input::dispatch(Self, @scene.Scene, InputEvent, paused? : Bool) -> Unit
 pub fn Input::end_frame(Self) -> Unit
 pub fn Input::focus_lost(Self, @scene.Scene) -> Unit
+pub fn Input::gamepad_axis(Self, Int32, GamepadAxis) -> Double
+pub fn Input::gamepad_pressed(Self, Int32, GamepadButton) -> Bool
+pub fn Input::gamepad_released(Self, Int32, GamepadButton) -> Bool
 pub fn Input::is_down(Self, Key) -> Bool
+pub fn Input::is_gamepad_down(Self, Int32, GamepadButton) -> Bool
 pub fn Input::length(Self) -> Int32
 pub fn Input::new() -> Self
 pub fn Input::on(Self, Priority, (InputEvent) -> Outcome, while_paused? : Bool) -> ListenerId
@@ -43,6 +79,9 @@ pub(all) enum InputEvent {
   KeyDown(Key, repeat~ : Bool)
   KeyUp(Key)
   Wheel(delta~ : @math.Vec2, pos~ : @math.Vec2)
+  GamepadDown(index~ : Int32, button~ : GamepadButton)
+  GamepadUp(index~ : Int32, button~ : GamepadButton)
+  GamepadAxis(index~ : Int32, axis~ : GamepadAxis, value~ : Double)
 }
 pub fn InputEvent::map_pos(Self, (@math.Vec2) -> @math.Vec2) -> Self
 pub fn InputEvent::pos(Self) -> @math.Vec2?
