@@ -1,0 +1,19 @@
+# Filter for moon package / moon publish.
+# In this directory .moonignore replaces .gitignore (they are not merged).
+# docs/prototype/ is a nested dev-only module (scratch/idioms) and must not ship.
+
+/_build/
+/target/
+/.mooncakes/
+/.repos/
+/.direnv/
+/.envrc
+/.git
+/.github/
+/.claude/
+/.DS_Store
+**/.DS_Store
+/scratchpad/
+/docs/prototype/
+/flake.nix
+/flake.lock

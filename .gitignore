@@ -3,3 +3,4 @@ target/
 .mooncakes/
 .repos/
 .DS_Store
+.direnv/
