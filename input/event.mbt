@@ -159,8 +159,12 @@ pub fn InputEvent::pos(self : InputEvent) -> @math.Vec2? {
     | PointerUp(pos~, ..)
     | PointerHover(pos~, ..)
     | Wheel(pos~, ..) => Some(pos)
-    PointerCancel(_) | KeyDown(_) | KeyUp(_) | GamepadDown(..) |
-    GamepadUp(..) | GamepadAxis(..) => None
+    PointerCancel(_)
+    | KeyDown(_)
+    | KeyUp(_)
+    | GamepadDown(..)
+    | GamepadUp(..)
+    | GamepadAxis(..) => None
   }
 }
 
@@ -176,8 +180,12 @@ pub fn InputEvent::map_pos(
     PointerUp(id~, pos~) => PointerUp(id~, pos=f(pos))
     PointerHover(id~, pos~) => PointerHover(id~, pos=f(pos))
     Wheel(delta~, pos~) => Wheel(delta~, pos=f(pos))
-    PointerCancel(_) | KeyDown(_) | KeyUp(_) | GamepadDown(..) |
-    GamepadUp(..) | GamepadAxis(..) => self
+    PointerCancel(_)
+    | KeyDown(_)
+    | KeyUp(_)
+    | GamepadDown(..)
+    | GamepadUp(..)
+    | GamepadAxis(..) => self
   }
 }
 
